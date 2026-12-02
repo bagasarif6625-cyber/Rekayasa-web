@@ -5,18 +5,19 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
 class AdminProjectController extends Controller
 {
     public function index()
     {
-        $perPage = (int) request('per_page', 10);
-        if (! in_array($perPage, [10, 25, 50], true)) {
-            $perPage = 10;
+        $perPage = request('per_page', '10');
+        if (! in_array($perPage, ['10', '25', '50', 'all'], true)) {
+            $perPage = '10';
         }
         $search = trim((string) request('search', ''));
-        $projects = Project::query()
+        $projectQuery = Project::query()
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('title', 'like', "%{$search}%")
@@ -25,8 +26,10 @@ class AdminProjectController extends Controller
                         ->orWhere('status', 'like', "%{$search}%");
                 });
             })
-            ->latest()
-            ->paginate($perPage)
+            ->latest();
+
+        $projects = $projectQuery
+            ->paginate($perPage === 'all' ? max($projectQuery->count(), 1) : (int) $perPage)
             ->withQueryString();
 
         return view('admin.projects.index', compact('projects', 'perPage', 'search'));
@@ -96,5 +99,13 @@ class AdminProjectController extends Controller
         $pdf = Pdf::loadView('admin.projects.pdf', compact('projects'));
 
         return $pdf->stream('projects.pdf');
+    }
+
+    public function cetakPdfProject(Project $project): Response
+    {
+        $projects = collect([$project]);
+        $pdf = Pdf::loadView('admin.projects.pdf', compact('projects'));
+
+        return $pdf->stream('project-'.$project->id.'.pdf');
     }
 }

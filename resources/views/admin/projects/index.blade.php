@@ -22,7 +22,7 @@
             <form method="GET" action="{{ route('admin.projects.index') }}" class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <label class="small">Tampilkan
                     <select name="per_page" class="form-select form-select-sm d-inline-block w-auto mx-1" onchange="this.form.submit()">
-                        <option value="10" @selected($perPage === 10)>10</option><option value="25" @selected($perPage === 25)>25</option><option value="50" @selected($perPage === 50)>50</option>
+                        <option value="10" @selected($perPage === '10')>10</option><option value="25" @selected($perPage === '25')>25</option><option value="50" @selected($perPage === '50')>50</option><option value="all" @selected($perPage === 'all')>Semua</option>
                     </select> entri
                 </label>
                 <label class="small">Cari: <input name="search" type="search" value="{{ $search }}" class="form-control form-control-sm d-inline-block w-auto" placeholder="Cari project..."></label>
@@ -40,6 +40,7 @@
                             <td>{{ $project->status }}</td>
                             <td class="text-nowrap"><a href="{{ route('admin.projects.edit', $project) }}" class="btn btn-warning btn-sm">Edit</a>
                                 <form action="{{ route('admin.projects.destroy', $project) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus project ini?')">@csrf @method('DELETE')<button class="btn btn-danger btn-sm">Hapus</button></form>
+                                <a href="{{ route('admin.projects.pdf.single', $project) }}" class="btn btn-info btn-sm" target="_blank" rel="noopener">Lihat PDF</a>
                             </td>
                         </tr>
                     @empty
